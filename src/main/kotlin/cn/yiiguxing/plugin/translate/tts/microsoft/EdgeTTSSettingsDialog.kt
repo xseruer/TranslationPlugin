@@ -8,7 +8,11 @@ import cn.yiiguxing.plugin.translate.util.concurrent.*
 import com.intellij.icons.AllIcons
 import com.intellij.openapi.ui.ComboBox
 import com.intellij.openapi.ui.DialogWrapper
-import com.intellij.ui.*
+import com.intellij.ui.AnimatedIcon
+import com.intellij.ui.ClickListener
+import com.intellij.ui.JBColor
+import com.intellij.ui.MutableCollectionComboBoxModel
+import com.intellij.ui.dsl.listCellRenderer.textListCellRenderer
 import com.intellij.util.ui.JBUI
 import icons.TranslationIcons
 import org.jetbrains.concurrency.runAsync
@@ -17,6 +21,10 @@ import java.util.*
 import javax.swing.*
 
 internal class EdgeTTSSettingsDialog : DialogWrapper(false) {
+
+    companion object {
+        private const val MIN_WIDTH = 800
+    }
 
     private val settings = EdgeTTSSettings.instance()
 
@@ -54,12 +62,8 @@ internal class EdgeTTSSettingsDialog : DialogWrapper(false) {
     }
 
     private fun initVoiceComboBox() {
-        val default = message("default")
-        voiceComboBox.apply {
-            renderer = SimpleListCellRenderer.create { label, voice, _ ->
-                label.text = voice?.friendlyName ?: default
-            }
-        }
+        val default: String = message("default")
+        voiceComboBox.renderer = textListCellRenderer { it?.friendlyName ?: default }
 
         object : ClickListener() {
             override fun onClick(event: MouseEvent, clickCount: Int): Boolean {
@@ -104,7 +108,7 @@ internal class EdgeTTSSettingsDialog : DialogWrapper(false) {
 
         voiceModel.update(voiceList)
         if (!current.isNullOrEmpty()) {
-            voiceModel.selectedItem = voices.firstOrNull { it.name == current }
+            voiceModel.selectedItem = voices.firstOrNull { it.shortName == current }
         }
 
         pack()
@@ -155,7 +159,7 @@ internal class EdgeTTSSettingsDialog : DialogWrapper(false) {
     override fun doOKAction() {
         settings.apply {
             speed = speedSlicer.value
-            voice = (voiceModel.selectedItem as? EdgeTTSVoice)?.name
+            voice = (voiceModel.selectedItem as? EdgeTTSVoice)?.shortName
         }
 
         super.doOKAction()
@@ -169,9 +173,5 @@ internal class EdgeTTSSettingsDialog : DialogWrapper(false) {
             }
         }
         super.show()
-    }
-
-    companion object {
-        private const val MIN_WIDTH = 700
     }
 }
